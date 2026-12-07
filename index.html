@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Noutbuk Bor</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #edf1f7;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.11);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --amber: #d97706;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    html.dark {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1c2638;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --amber: #fbbf24;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0 0 84px 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px; line-height: 1.42;
+    }
+    .container { max-width: 500px; margin: 0 auto; padding: 10px 12px; }
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .topbar-inner {
+      max-width: 500px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; letter-spacing: -0.3px; }
+    .brand-dot {
+      width: 28px; height: 28px; border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #6366f1);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: #fff;
+    }
+    .top-acts { display: flex; align-items: center; gap: 6px; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+    }
+    .icon-btn:active, .pill-btn:active, .btn:active, .p-card:active { transform: scale(0.97); }
+
+    /* Search & Promo */
+    .search-box {
+      position: relative; margin-bottom: 10px;
+    }
+    .search-inp {
+      width: 100%; padding: 11px 14px 11px 38px; border-radius: 14px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      color: var(--text); font-size: 13.5px; font-weight: 600; outline: none;
+    }
+    .search-inp:focus { border-color: var(--accent); }
+    .search-ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: 0.65; }
+
+    .promo-banner {
+      background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+      color: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 11px;
+      font-size: 12px; font-weight: 700; line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Scrollable Filter Rows */
+    .chips-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      border-radius: 11px; padding: 7px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .toolbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 10px;
+    }
+    .count-lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .sort-sel {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; outline: none;
+    }
+
+    /* 2-Column Flagship Product Grid */
+    .grid-prod {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .p-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; cursor: pointer; transition: transform 0.12s;
+    }
+    .p-img-wrap {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #0f172a; overflow: hidden;
+    }
+    .p-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(6px);
+      color: #fff; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 8px;
+    }
+    .p-fav {
+      position: absolute; top: 7px; right: 7px;
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
+      color: #fff; font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .p-body { padding: 10px; display: flex; flex-direction: column; flex: 1; }
+    .p-brand { font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; }
+    .p-title {
+      font-weight: 800; font-size: 13px; margin: 2px 0 4px; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .p-specs {
+      font-size: 11px; color: var(--muted); line-height: 1.35; margin-bottom: 8px; flex: 1;
+    }
+    .p-price-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+    .p-price { font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .p-old { font-size: 11px; color: var(--muted); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+    .p-inst { font-size: 10.5px; color: var(--green); font-weight: 700; margin: 2px 0 8px; }
+    .p-add-btn {
+      width: 100%; border: none; border-radius: 10px; padding: 8px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .p-add-btn.in-cart { background: var(--green-soft); color: var(--green); }
+
+    /* Compare Floating Bar */
+    .cmp-bar {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 45;
+      width: calc(100% - 24px); max-width: 476px;
+      background: var(--surface); border: 1.5px solid var(--accent); border-radius: 14px;
+      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Cards & Inputs */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 11px;
+    }
+    .lbl {
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.45px; margin-bottom: 8px;
+    }
+    .field-lbl { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin: 0 0 4px 2px; }
+    .input {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      color: var(--text); font-size: 14px; font-weight: 600; outline: none; margin-bottom: 10px;
+    }
+    .input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; border: none; border-radius: 13px; padding: 12px 14px;
+      font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    /* AI Assistant View */
+    .ai-hero {
+      background: linear-gradient(135deg, #312e81, #1d4ed8);
+      color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px;
+    }
+    .ai-reply-box {
+      background: var(--surface); border: 1.5px solid var(--accent);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px; font-size: 13.5px; line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    /* Cart & Order Rows */
+    .cart-row {
+      display: flex; gap: 10px; align-items: center;
+      padding: 10px; border-radius: 14px; background: var(--surface);
+      border: 1px solid var(--border); margin-bottom: 9px;
+    }
+    .cart-img { width: 58px; height: 58px; border-radius: 11px; object-fit: cover; flex-shrink: 0; background: #0f172a; }
+    .qty-ctrl { display: flex; align-items: center; gap: 7px; margin-top: 6px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 900; cursor: pointer;
+    }
+
+    /* Segmented Option Buttons */
+    .opt-btn {
+      border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 11px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .opt-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    /* Spec Table */
+    .spec-row {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-k { color: var(--muted); font-weight: 600; }
+    .spec-v { font-weight: 800; text-align: right; }
+
+    /* Modal / Bottom Sheet */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.62);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0; padding: 14px 15px 22px;
+    }
+    .sheet-img {
+      width: 100%; aspect-ratio: 16 / 11; object-fit: cover; border-radius: 16px;
+      background: #0f172a; margin-bottom: 12px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 500px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .nav-btn {
+      position: relative; border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 4px; border-radius: 12px; cursor: pointer; font-size: 11px; font-weight: 700;
+    }
+    .nav-btn span.ic { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); background: var(--surface-2); }
+    .cart-dot {
+      position: absolute; top: 3px; right: 20%;
+      background: var(--red); color: #fff; font-size: 10px; font-weight: 900;
+      min-width: 17px; height: 17px; border-radius: 999px; padding: 0 4px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    #toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 90; background: #0f172a; color: #f8fafc; padding: 9px 16px;
+      border-radius: 12px; font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="hidden"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot">💻</span>
+        <span id="hdr-brand">Noutbuk Bor</span>
+      </div>
+      <div class="top-acts">
+        <button id="cur-btn" class="pill-btn" onclick="toggleCurrency()">🇺🇸 USD</button>
+        <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" title="Tema">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. DO'KON (KATALOG) ==================== -->
+    <section id="view-shop">
+      <div class="search-box">
+        <span class="search-ic">🔍</span>
+        <input id="search-inp" class="search-inp" type="text" placeholder="Model, CPU, RTX, MacBook qidirish..." oninput="renderCatalog()" />
+      </div>
+
+      <div id="promo-box" class="promo-banner hidden"></div>
+
+      <div id="cat-chips" class="chips-scroll"></div>
+      <div id="brand-chips" class="chips-scroll"></div>
+
+      <div class="toolbar-row">
+        <span id="prod-count" class="count-lbl">Yuklanmoqda...</span>
+        <select id="sort-sel" class="sort-sel" onchange="renderCatalog()">
+          <option value="featured">⭐ Tavsiya</option>
+          <option value="price_asc">📉 Arzonroq</option>
+          <option value="price_desc">📈 Qimmatroq</option>
+          <option value="newest">🆕 Yangilar</option>
+        </select>
+      </div>
+
+      <div id="prod-grid" class="grid-prod"></div>
+    </section>
+
+    <!-- ==================== 2. AI MASLAHATCHI ==================== -->
+    <section id="view-ai" class="hidden">
+      <div class="ai-hero">
+        <div style="font-size:17px;font-weight:900;margin-bottom:4px;">✨ AI Noutbuk Maslahatchi</div>
+        <div style="font-size:12.5px;opacity:0.9;">
+          Byudjetingiz va maqsadingizni yozing — sun'iy intellekt ombordagi eng mos noutbuklarni darhol tanlab beradi!
+        </div>
+      </div>
+
+      <div class="chips-scroll">
+        <button class="chip" onclick="askAiPreset('600 dollargacha dasturlash uchun eng yaxshi noutbuk')">💻 Dasturlash $600</button>
+        <button class="chip" onclick="askAiPreset('O‘yin va montaj uchun RTX videokartali noutbuk')">🎮 Gaming RTX</button>
+        <button class="chip" onclick="askAiPreset('Talaba va ofis uchun eng hamyonbop noutbuk')">🎓 Talaba $500</button>
+        <button class="chip" onclick="askAiPreset('Qaysi MacBook eng yaxshi va farqi nimada?')">🍏 MacBook</button>
+      </div>
+
+      <div class="card">
+        <textarea id="ai-input" class="input" rows="3" style="resize:none;" placeholder="Masalan: Menga 800$ gacha o'yin va dasturlash uchun kuchli noutbuk kerak..."></textarea>
+        <button id="ai-btn" class="btn btn-primary" onclick="runAiRecommend()">✨ Eng mosini topish</button>
+      </div>
+
+      <div id="ai-result-wrap" class="hidden">
+        <div id="ai-reply" class="ai-reply-box"></div>
+        <div class="lbl">AI tavsiya qilgan modellar</div>
+        <div id="ai-cards" class="grid-prod"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SAVAT & CHECKOUT ==================== -->
+    <section id="view-cart" class="hidden">
+      <div id="cart-empty" class="card" style="text-align:center;padding:28px 16px;">
+        <div style="font-size:36px;margin-bottom:6px;">🛒</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">Savatingiz bo'sh</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Katalogdan yoqqan noutbukni tanlang</div>
+        <button class="btn btn-primary" onclick="switchTab('shop')">🏪 Katalogga o'tish</button>
+      </div>
+
+      <div id="cart-filled" class="hidden">
+        <div class="lbl">Tanlangan noutbuklar</div>
+        <div id="cart-items"></div>
+
+        <div class="card">
+          <div class="lbl">To'lov turi</div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <button id="pay-CASH" class="opt-btn active" onclick="setPayMethod('CASH')">💵 Naqd</button>
+            <button id="pay-CARD" class="opt-btn" onclick="setPayMethod('CARD')">💳 Karta</button>
+            <button id="pay-INSTALLMENT" class="opt-btn" onclick="setPayMethod('INSTALLMENT')">📅 Nasiya</button>
+          </div>
+          <div id="inst-plan-wrap" class="hidden">
+            <div class="grid-3" style="margin-bottom:8px;">
+              <button id="inst-3" class="opt-btn" onclick="setInstMonths(3)">3 oy</button>
+              <button id="inst-6" class="opt-btn active" onclick="setInstMonths(6)">6 oy</button>
+              <button id="inst-12" class="opt-btn" onclick="setInstMonths(12)">12 oy</button>
+            </div>
+            <div id="inst-summary" style="font-size:12px;color:var(--green);font-weight:800;text-align:center;margin-bottom:6px;"></div>
+          </div>
+
+          <div class="lbl" style="margin-top:10px;">Yetkazib berish</div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button id="del-DELIVERY" class="opt-btn active" onclick="setDelivery('DELIVERY')">🚚 Kuryer</button>
+            <button id="del-PICKUP" class="opt-btn" onclick="setDelivery('PICKUP')">🏪 Do'kondan</button>
+          </div>
+
+          <label class="field-lbl">Ismingiz</label>
+          <input id="chk-name" class="input" type="text" maxlength="80" placeholder="Ism familiya" />
+
+          <label class="field-lbl">Telefon raqamingiz</label>
+          <input id="chk-phone" class="input" type="tel" maxlength="25" placeholder="+998 90 123 45 67" />
+
+          <div id="addr-wrap">
+            <label class="field-lbl">Yetkazib berish manzili</label>
+            <input id="chk-addr" class="input" type="text" maxlength="200" placeholder="Shahar, tuman, mo'ljal..." />
+          </div>
+
+          <label class="field-lbl">Qo'shimcha izoh (ixtiyoriy)</label>
+          <input id="chk-note" class="input" type="text" maxlength="200" placeholder="Masalan: Windows o'rnatib bering..." />
+
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--border);margin-top:4px;">
+            <span style="font-weight:700;color:var(--muted);">Jami to'lov:</span>
+            <div style="text-align:right;">
+              <div id="chk-total-main" style="font-weight:900;font-size:18px;">$0</div>
+              <div id="chk-total-sub" style="font-size:11.5px;color:var(--muted);font-weight:700;">0 so'm</div>
+            </div>
+          </div>
+
+          <button id="submit-order-btn" class="btn btn-green" onclick="submitOrder()">✅ Buyurtmani tasdiqlash</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PROFIL (BUYURTMALAR & SEVIMLILAR) ==================== -->
+    <section id="view-profile" class="hidden">
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button id="ptab-orders" class="opt-btn active" onclick="switchProfileSub('orders')">📦 Buyurtmalarim</button>
+        <button id="ptab-favs" class="opt-btn" onclick="switchProfileSub('favs')">❤️ Sevimlilar</button>
+      </div>
+
+      <div id="prof-orders"></div>
+      <div id="prof-favs" class="grid-prod hidden"></div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="lbl">Do'kon haqida</div>
+        <div class="spec-row"><span class="spec-k">🏪 Do'kon</span><span id="st-name" class="spec-v">Noutbuk Bor</span></div>
+        <div class="spec-row"><span class="spec-k">📍 Manzil</span><span id="st-addr" class="spec-v">-</span></div>
+        <div class="spec-row"><span class="spec-k">🕒 Ish vaqti</span><span id="st-hours" class="spec-v">-</span></div>
+        <div class="spec-row"><span class="spec-k">📞 Telefon</span><span id="st-phone" class="spec-v">-</span></div>
+        <div class="spec-row"><span class="spec-k">💱 Kurs</span><span id="st-rate" class="spec-v">-</span></div>
+        <button id="st-support-btn" class="btn btn-ghost" style="margin-top:10px;" onclick="openSupport()">💬 Menejer bilan bog'lanish</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Compare Bar -->
+  <div id="cmp-bar" class="cmp-bar hidden">
+    <span id="cmp-txt" style="font-size:12px;font-weight:800;">⚖️ Taqqoslash: 0/2</span>
+    <div style="display:flex;gap:6px;">
+      <button class="pill-btn" onclick="clearCompare()">✕</button>
+      <button class="pill-btn" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="openCompareModal()">Solishtirish</button>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="detail-modal" class="modal-bg hidden" onclick="if(event.target===this) closeDetail()">
+    <div class="sheet" id="detail-content"></div>
+  </div>
+
+  <!-- Compare Modal -->
+  <div id="cmp-modal" class="modal-bg hidden" onclick="if(event.target===this) closeCompareModal()">
+    <div class="sheet" id="cmp-content"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button id="nav-shop" class="nav-btn active" onclick="switchTab('shop')"><span class="ic">🏪</span><span>Do'kon</span></button>
+      <button id="nav-ai" class="nav-btn" onclick="switchTab('ai')"><span class="ic">✨</span><span>AI Tanlash</span></button>
+      <button id="nav-cart" class="nav-btn" onclick="switchTab('cart')">
+        <span class="ic">🛒</span><span>Savat</span>
+        <span id="cart-badge" class="cart-dot hidden">0</span>
+      </button>
+      <button id="nav-profile" class="nav-btn" onclick="switchTab('profile')"><span class="ic">👤</span><span>Profil</span></button>
+    </div>
+  </nav>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const state = {
+      apiUrl: '',
+      data: null,
+      currency: 'USD',
+      usdRate: 12100,
+      catFilter: 'ALL',
+      brandFilter: 'ALL',
+      cart: [],
+      favorites: new Set(),
+      compareIds: [],
+      payMethod: 'CASH',
+      instMonths: 6,
+      deliveryType: 'DELIVERY',
+      detailInstMonths: 0,
+      profileSub: 'orders',
+    };
+
+    function escapeHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function haptic(type = 'light') {
+      try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerText = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function fmtUsd(v) {
+      const n = Number(v || 0);
+      return '$' + (Math.abs(n - Math.round(n)) < 0.01 ? Math.round(n).toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    }
+
+    function fmtUzs(usd) {
+      return Math.round(Number(usd || 0) * state.usdRate).toLocaleString('uz-UZ') + " so'm";
+    }
+
+    function fmtPrice(usd) {
+      return state.currency === 'UZS' ? fmtUzs(usd) : fmtUsd(usd);
+    }
+
+    function fmtAltPrice(usd) {
+      return state.currency === 'UZS' ? fmtUsd(usd) : fmtUzs(usd);
+    }
+
+    function getInstRate(months) {
+      const inst = state.data?.store?.installment || { '3': 10, '6': 18, '12': 32 };
+      return Number(inst[String(months)] || 0);
+    }
+
+    function calcMonthlyUsd(priceUsd, months) {
+      const pct = getInstRate(months);
+      return (Number(priceUsd) * (1 + pct / 100)) / months;
+    }
+
+    function getPhotoUrl(p) {
+      if (p.has_tg_photo && state.apiUrl) {
+        return `${state.apiUrl}/api/photo/${Number(p.id)}`;
+      }
+      return `./${p.photo_asset || 'assets/ultrabook.jpg'}`;
+    }
+
+    function apiFetch(url, opts = {}) {
+      const headers = Object.assign({}, opts.headers || {});
+      if (tg && tg.initData) headers['X-Telegram-Init-Data'] = tg.initData;
+      return fetch(url, Object.assign({}, opts, { headers }));
+    }
+
+    async function ensureApiUrl() {
+      if (state.apiUrl) {
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 2500);
+          const r = await fetch(`${state.apiUrl}/api/ping`, { signal: ctrl.signal, cache: 'no-store' });
+          clearTimeout(tid);
+          if (r.ok) return state.apiUrl;
+        } catch (e) {}
+      }
+      try {
+        const r = await fetch(`./api.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json();
+          if (d && d.api_url) {
+            state.apiUrl = d.api_url.replace(/\/+$/, '');
+            localStorage.setItem('nb_api_url', state.apiUrl);
+            return state.apiUrl;
+          }
+        }
+      } catch (e) {}
+      if (!state.apiUrl && localStorage.getItem('nb_api_url')) {
+        state.apiUrl = localStorage.getItem('nb_api_url').replace(/\/+$/, '');
+      }
+      return state.apiUrl;
+    }
+
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('theme-btn').innerText = dark ? '☀️' : '🌙';
+      localStorage.setItem('nb_theme', dark ? 'dark' : 'light');
+    }
+    function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
+
+    function switchTab(t) {
+      ['shop', 'ai', 'cart', 'profile'].forEach(k => {
+        document.getElementById(`view-${k}`).classList.toggle('hidden', k !== t);
+        document.getElementById(`nav-${k}`).classList.toggle('active', k === t);
+      });
+      if (t === 'cart') renderCart();
+      if (t === 'profile') renderProfile();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function saveCart() {
+      localStorage.setItem('nb_cart', JSON.stringify(state.cart));
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const cnt = state.cart.reduce((s, x) => s + x.qty, 0);
+      const b = document.getElementById('cart-badge');
+      b.innerText = cnt;
+      b.classList.toggle('hidden', cnt === 0);
+    }
+
+    function addToCart(pid, ev) {
+      if (ev) ev.stopPropagation();
+      const ex = state.cart.find(x => x.product_id === pid);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ product_id: pid, qty: 1 });
+      saveCart();
+      haptic('medium');
+      showToast("Savatga qo'shildi 🛒");
+      renderCatalog();
+    }
+
+    function quickBuy(pid, months = 0) {
+      state.cart = [{ product_id: pid, qty: 1 }];
+      saveCart();
+      if (months > 0) {
+        state.payMethod = 'INSTALLMENT';
+        state.instMonths = months;
+      } else {
+        state.payMethod = 'CASH';
+      }
+      closeDetail();
+      switchTab('cart');
+      setPayMethod(state.payMethod);
+      if (months > 0) setInstMonths(months);
+    }
+
+    function changeQty(pid, delta) {
+      const idx = state.cart.findIndex(x => x.product_id === pid);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveCart();
+      renderCart();
+      renderCatalog();
+    }
+
+    async function toggleFavorite(pid, ev) {
+      if (ev) ev.stopPropagation();
+      haptic('light');
+      if (state.favorites.has(pid)) state.favorites.delete(pid);
+      else state.favorites.add(pid);
+      renderCatalog();
+      if (state.profileSub === 'favs') renderProfile();
+      const api = await ensureApiUrl();
+      if (api) {
+        apiFetch(`${api}/api/favorite`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id: pid }),
+        }).catch(() => {});
+      }
+    }
+
+    async function toggleCurrency() {
+      state.currency = state.currency === 'USD' ? 'UZS' : 'USD';
+      document.getElementById('cur-btn').innerText = state.currency === 'USD' ? '🇺🇸 USD' : '🇺🇿 UZS';
+      renderCatalog();
+      renderCart();
+      renderProfile();
+      const api = await ensureApiUrl();
+      if (api) apiFetch(`${api}/api/toggle_currency`, { method: 'POST' }).catch(() => {});
+    }
+
+    function setCat(k) { state.catFilter = k; renderFilters(); renderCatalog(); }
+    function setBrand(b) { state.brandFilter = b; renderFilters(); renderCatalog(); }
+
+    function renderFilters() {
+      const cats = state.data?.categories || [];
+      document.getElementById('cat-chips').innerHTML =
+        `<button class="chip ${state.catFilter === 'ALL' ? 'active' : ''}" onclick="setCat('ALL')">🔥 Barchasi</button>` +
+        cats.map(c => `<button class="chip ${state.catFilter === c.key ? 'active' : ''}" onclick="setCat('${escapeHtml(c.key)}')">${escapeHtml(c.icon)} ${escapeHtml(c.label)}</button>`).join('');
+
+      const brands = state.data?.brands || [];
+      document.getElementById('brand-chips').innerHTML =
+        `<button class="chip ${state.brandFilter === 'ALL' ? 'active' : ''}" onclick="setBrand('ALL')">Barcha brendlar</button>` +
+        brands.map(b => `<button class="chip ${state.brandFilter === b ? 'active' : ''}" onclick="setBrand('${escapeHtml(b)}')">${escapeHtml(b)}</button>`).join('');
+    }
+
+    function buildProductCardHtml(p) {
+      const isFav = state.favorites.has(Number(p.id));
+      const inCart = state.cart.some(x => x.product_id === Number(p.id));
+      const monthly = calcMonthlyUsd(p.price_usd, 12);
+      const specLine = [p.cpu, p.ram, p.storage, p.gpu].filter(Boolean).slice(0, 3).join(' · ');
+      const imgUrl = getPhotoUrl(p);
+      return `
+        <div class="p-card" onclick="openDetail(${Number(p.id)})">
+          <div class="p-img-wrap">
+            <img class="p-img" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.model)}" loading="lazy" onerror="this.src='./assets/ultrabook.jpg'" />
+            ${p.badge ? `<span class="p-badge">${escapeHtml(p.badge)}</span>` : ''}
+            <button class="p-fav" onclick="toggleFavorite(${Number(p.id)}, event)">${isFav ? '❤️' : '🤍'}</button>
+          </div>
+          <div class="p-body">
+            <div class="p-brand">${escapeHtml(p.brand)}</div>
+            <div class="p-title">${escapeHtml(p.model)}</div>
+            <div class="p-specs">${escapeHtml(specLine)}</div>
+            <div class="p-price-row">
+              <span class="p-price">${escapeHtml(fmtPrice(p.price_usd))}</span>
+              ${Number(p.old_price_usd) > Number(p.price_usd) ? `<span class="p-old">${escapeHtml(fmtPrice(p.old_price_usd))}</span>` : ''}
+            </div>
+            <div class="p-inst">📅 oyiga ${escapeHtml(fmtPrice(monthly))} dan</div>
+            <button class="p-add-btn ${inCart ? 'in-cart' : ''}" onclick="addToCart(${Number(p.id)}, event)">
+              ${inCart ? '✓ Savatda (+1)' : '+ Savatga'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCatalog() {
+      const prods = state.data?.products || [];
+      const q = (document.getElementById('search-inp').value || '').trim().toLowerCase();
+      const sort = document.getElementById('sort-sel').value;
+
+      let list = prods.filter(p => {
+        if (state.catFilter !== 'ALL' && p.category !== state.catFilter) return false;
+        if (state.brandFilter !== 'ALL' && p.brand !== state.brandFilter) return false;
+        if (q) {
+          const hay = `${p.brand} ${p.model} ${p.cpu} ${p.ram} ${p.storage} ${p.gpu} ${p.display} ${p.description}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sort === 'price_asc') list.sort((a, b) => a.price_usd - b.price_usd);
+      else if (sort === 'price_desc') list.sort((a, b) => b.price_usd - a.price_usd);
+      else if (sort === 'newest') list.sort((a, b) => b.id - a.id);
+
+      document.getElementById('prod-count').innerText = `${list.length} ta noutbuk topildi`;
+      const grid = document.getElementById('prod-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;">Mos noutbuk topilmadi. Filtrlarni tozalab ko‘ring.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(buildProductCardHtml).join('');
+    }
+
+    function openDetail(pid) {
+      const p = (state.data?.products || []).find(x => Number(x.id) === Number(pid));
+      if (!p) return;
+      state.detailInstMonths = 0;
+      renderDetailSheet(p);
+      document.getElementById('detail-modal').classList.remove('hidden');
+      if (state.apiUrl) {
+        apiFetch(`${state.apiUrl}/api/view`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id: pid }),
+        }).catch(() => {});
+      }
+    }
+
+    function setDetailInst(pid, months) {
+      state.detailInstMonths = months;
+      const p = (state.data?.products || []).find(x => Number(x.id) === Number(pid));
+      if (p) renderDetailSheet(p);
+    }
+
+    function renderDetailSheet(p) {
+      const m = state.detailInstMonths;
+      const isCmp = state.compareIds.includes(Number(p.id));
+      const calcInfo = m > 0
+        ? `📅 ${m} oy · Oyiga <b>${escapeHtml(fmtPrice(calcMonthlyUsd(p.price_usd, m)))}</b> (Jami: ${escapeHtml(fmtPrice(p.price_usd * (1 + getInstRate(m)/100)))})`
+        : `💵 Naqd / Karta narxi: <b>${escapeHtml(fmtUsd(p.price_usd))}</b> (${escapeHtml(fmtUzs(p.price_usd))})`;
+
+      document.getElementById('detail-content').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:800;color:var(--accent);">${escapeHtml(p.cat_icon)} ${escapeHtml(p.cat_label)} • ${escapeHtml(p.brand)}</span>
+          <button class="icon-btn" onclick="closeDetail()">✕</button>
+        </div>
+        <img class="sheet-img" src="${escapeHtml(getPhotoUrl(p))}" alt="${escapeHtml(p.model)}" onerror="this.src='./assets/ultrabook.jpg'" />
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+          <div style="font-size:18px;font-weight:900;line-height:1.25;">${escapeHtml(p.brand)} ${escapeHtml(p.model)}</div>
+          <span style="font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;background:var(--green-soft);color:var(--green);white-space:nowrap;">✅ Omborda</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:12px;">
+          <span style="font-size:22px;font-weight:900;">${escapeHtml(fmtPrice(p.price_usd))}</span>
+          <span style="font-size:12.5px;color:var(--muted);font-weight:700;">≈ ${escapeHtml(fmtAltPrice(p.price_usd))}</span>
+        </div>
+
+        <div class="card" style="padding:11px;margin-bottom:12px;">
+          <div class="lbl" style="margin-bottom:7px;">Nasiya kalkulyatori</div>
+          <div class="grid-4" style="margin-bottom:8px;">
+            <button class="opt-btn ${m===0?'active':''}" onclick="setDetailInst(${p.id},0)">Naqd</button>
+            <button class="opt-btn ${m===3?'active':''}" onclick="setDetailInst(${p.id},3)">3 oy</button>
+            <button class="opt-btn ${m===6?'active':''}" onclick="setDetailInst(${p.id},6)">6 oy</button>
+            <button class="opt-btn ${m===12?'active':''}" onclick="setDetailInst(${p.id},12)">12 oy</button>
+          </div>
+          <div style="font-size:12px;color:var(--green);text-align:center;">${calcInfo}</div>
+        </div>
+
+        <div class="card" style="padding:11px;margin-bottom:12px;">
+          <div class="lbl" style="margin-bottom:4px;">Texnik xususiyatlar</div>
+          <div class="spec-row"><span class="spec-k">🧠 Protsessor</span><span class="spec-v">${escapeHtml(p.cpu || '-')}</span></div>
+          <div class="spec-row"><span class="spec-k">⚡ RAM</span><span class="spec-v">${escapeHtml(p.ram || '-')}</span></div>
+          <div class="spec-row"><span class="spec-k">💾 Xotira (SSD)</span><span class="spec-v">${escapeHtml(p.storage || '-')}</span></div>
+          <div class="spec-row"><span class="spec-k">🎮 Videokarta</span><span class="spec-v">${escapeHtml(p.gpu || '-')}</span></div>
+          <div class="spec-row"><span class="spec-k">🖥 Ekran</span><span class="spec-v">${escapeHtml(p.display || '-')}</span></div>
+          <div class="spec-row"><span class="spec-k">📦 Holati</span><span class="spec-v">${escapeHtml(p.condition || '-')}</span></div>
+          <div class="spec-row"><span class="spec-k">🛡 Kafolat</span><span class="spec-v">${escapeHtml(p.warranty || '-')}</span></div>
+        </div>
+
+        ${p.description ? `<div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${escapeHtml(p.description)}</div>` : ''}
+
+        <button class="btn btn-ghost" style="margin-bottom:8px;" onclick="toggleCompare(${p.id})">
+          ${isCmp ? '⚖️ Taqqoslashdan olish' : '⚖️ Boshqa model bilan taqqoslash'}
+        </button>
+        <div class="grid-2">
+          <button class="btn btn-primary" onclick="addToCart(${p.id}); closeDetail();">🛒 Savatga</button>
+          <button class="btn btn-green" onclick="quickBuy(${p.id}, ${m})">⚡ Tez zakaz</button>
+        </div>
+      `;
+    }
+
+    function closeDetail() { document.getElementById('detail-modal').classList.add('hidden'); }
+
+    function toggleCompare(pid) {
+      const idx = state.compareIds.indexOf(pid);
+      if (idx >= 0) state.compareIds.splice(idx, 1);
+      else {
+        if (state.compareIds.length >= 2) state.compareIds.shift();
+        state.compareIds.push(pid);
+      }
+      updateCompareBar();
+      const p = (state.data?.products || []).find(x => Number(x.id) === Number(pid));
+      if (p) renderDetailSheet(p);
+      showToast(state.compareIds.length === 2 ? '2 ta model tayyor! Solishtiring ⚖️' : 'Taqqoslashga qo‘shildi ⚖️');
+    }
+
+    function clearCompare() { state.compareIds = []; updateCompareBar(); }
+
+    function updateCompareBar() {
+      const bar = document.getElementById('cmp-bar');
+      bar.classList.toggle('hidden', state.compareIds.length === 0);
+      document.getElementById('cmp-txt').innerText = `⚖️ Taqqoslash: ${state.compareIds.length}/2 model`;
+    }
+
+    function openCompareModal() {
+      if (state.compareIds.length < 2) { showToast('Taqqoslash uchun 2 ta noutbuk tanlang'); return; }
+      const prods = state.data?.products || [];
+      const a = prods.find(x => Number(x.id) === state.compareIds[0]);
+      const b = prods.find(x => Number(x.id) === state.compareIds[1]);
+      if (!a || !b) return;
+      const rows = [
+        ['Narx', fmtPrice(a.price_usd), fmtPrice(b.price_usd)],
+        ['CPU', a.cpu, b.cpu],
+        ['RAM', a.ram, b.ram],
+        ['SSD', a.storage, b.storage],
+        ['GPU', a.gpu, b.gpu],
+        ['Ekran', a.display, b.display],
+        ['Kafolat', a.warranty, b.warranty],
+      ];
+      document.getElementById('cmp-content').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <b style="font-size:15px;">⚖️ Modellarni taqqoslash</b>
+          <button class="icon-btn" onclick="closeCompareModal()">✕</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;text-align:center;">
+          <div class="card" style="padding:8px;margin:0;"><b style="font-size:12.5px;">${escapeHtml(a.brand)} ${escapeHtml(a.model)}</b></div>
+          <div class="card" style="padding:8px;margin:0;"><b style="font-size:12.5px;">${escapeHtml(b.brand)} ${escapeHtml(b.model)}</b></div>
+        </div>
+        ${rows.map(r => `
+          <div style="border-bottom:1px solid var(--border);padding:8px 0;">
+            <div style="font-size:10.5px;font-weight:800;color:var(--muted);text-align:center;text-transform:uppercase;margin-bottom:4px;">${escapeHtml(r[0])}</div>
+            <div class="grid-2" style="font-size:12px;font-weight:700;text-align:center;">
+              <div>${escapeHtml(r[1] || '-')}</div>
+              <div>${escapeHtml(r[2] || '-')}</div>
+            </div>
+          </div>
+        `).join('')}
+        <div class="grid-2" style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="closeCompareModal(); quickBuy(${a.id});">1-sini olish</button>
+          <button class="btn btn-green" onclick="closeCompareModal(); quickBuy(${b.id});">2-sini olish</button>
+        </div>
+      `;
+      document.getElementById('cmp-modal').classList.remove('hidden');
+    }
+    function closeCompareModal() { document.getElementById('cmp-modal').classList.add('hidden'); }
+
+    // ==================== AI RECOMMEND ====================
+    function askAiPreset(txt) {
+      document.getElementById('ai-input').value = txt;
+      runAiRecommend();
+    }
+
+    async function runAiRecommend() {
+      const q = (document.getElementById('ai-input').value || '').trim();
+      if (q.length < 3) { showToast('Talabingizni yozing'); return; }
+      const btn = document.getElementById('ai-btn');
+      btn.disabled = true;
+      btn.innerText = '🤖 AI tahlil qilmoqda...';
+      try {
+        const api = await ensureApiUrl();
+        const r = await apiFetch(`${api}/api/ai_recommend`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: q }),
+        });
+        const d = await r.json();
+        if (d.success) {
+          document.getElementById('ai-reply').innerText = d.reply;
+          const recs = (d.recommended_ids || []).map(id => (state.data?.products || []).find(p => Number(p.id) === Number(id))).filter(Boolean);
+          document.getElementById('ai-cards').innerHTML = recs.map(buildProductCardHtml).join('');
+          document.getElementById('ai-result-wrap').classList.remove('hidden');
+        } else {
+          showToast(d.error || 'Xatolik yuz berdi');
+        }
+      } catch (e) {
+        showToast('Aloqa xatosi');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '✨ Eng mosini topish';
+      }
+    }
+
+    // ==================== CART & CHECKOUT ====================
+    function setPayMethod(m) {
+      state.payMethod = m;
+      ['CASH', 'CARD', 'INSTALLMENT'].forEach(k => document.getElementById(`pay-${k}`).classList.toggle('active', k === m));
+      document.getElementById('inst-plan-wrap').classList.toggle('hidden', m !== 'INSTALLMENT');
+      updateCheckoutTotals();
+    }
+
+    function setInstMonths(mo) {
+      state.instMonths = mo;
+      [3, 6, 12].forEach(k => document.getElementById(`inst-${k}`).classList.toggle('active', k === mo));
+      updateCheckoutTotals();
+    }
+
+    function setDelivery(dt) {
+      state.deliveryType = dt;
+      ['DELIVERY', 'PICKUP'].forEach(k => document.getElementById(`del-${k}`).classList.toggle('active', k === dt));
+      document.getElementById('addr-wrap').classList.toggle('hidden', dt !== 'DELIVERY');
+    }
+
+    function calcCartSubtotalUsd() {
+      const prods = state.data?.products || [];
+      return state.cart.reduce((sum, item) => {
+        const p = prods.find(x => Number(x.id) === item.product_id);
+        return sum + (p ? Number(p.price_usd) * item.qty : 0);
+      }, 0);
+    }
+
+    function updateCheckoutTotals() {
+      const sub = calcCartSubtotalUsd();
+      let total = sub;
+      const instEl = document.getElementById('inst-summary');
+      if (state.payMethod === 'INSTALLMENT') {
+        const pct = getInstRate(state.instMonths);
+        total = sub * (1 + pct / 100);
+        const monthly = total / state.instMonths;
+        instEl.innerText = `${state.instMonths} oy · Oyiga ${fmtPrice(monthly)} (≈ ${fmtAltPrice(monthly)})`;
+      }
+      document.getElementById('chk-total-main').innerText = fmtPrice(total);
+      document.getElementById('chk-total-sub').innerText = fmtAltPrice(total);
+    }
+
+    function renderCart() {
+      const prods = state.data?.products || [];
+      const valid = state.cart.filter(c => prods.some(p => Number(p.id) === c.product_id));
+      state.cart = valid;
+      updateCartBadge();
+
+      document.getElementById('cart-empty').classList.toggle('hidden', valid.length > 0);
+      document.getElementById('cart-filled').classList.toggle('hidden', valid.length === 0);
+      if (!valid.length) return;
+
+      document.getElementById('cart-items').innerHTML = valid.map(c => {
+        const p = prods.find(x => Number(x.id) === c.product_id);
+        return `
+          <div class="cart-row">
+            <img class="cart-img" src="${escapeHtml(getPhotoUrl(p))}" onerror="this.src='./assets/ultrabook.jpg'" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:800;font-size:13px;">${escapeHtml(p.brand)} ${escapeHtml(p.model)}</div>
+              <div style="font-size:12px;color:var(--accent);font-weight:800;">${escapeHtml(fmtPrice(p.price_usd * c.qty))}</div>
+              <div class="qty-ctrl">
+                <button class="qty-btn" onclick="changeQty(${p.id}, -1)">−</button>
+                <b style="font-size:13px;">${c.qty}</b>
+                <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+              </div>
+            </div>
+            <button class="icon-btn" onclick="changeQty(${p.id}, -999)">🗑</button>
+          </div>
+        `;
+      }).join('');
+      updateCheckoutTotals();
+    }
+
+    async function submitOrder() {
+      const name = document.getElementById('chk-name').value.trim();
+      const phone = document.getElementById('chk-phone').value.trim();
+      const addr = document.getElementById('chk-addr').value.trim();
+      const note = document.getElementById('chk-note').value.trim();
+      if (name.length < 2) { showToast('Ismingizni kiriting'); return; }
+      if (phone.replace(/\D/g, '').length < 9) { showToast("To'g'ri telefon raqam kiriting"); return; }
+      if (state.deliveryType === 'DELIVERY' && addr.length < 4) { showToast('Yetkazib berish manzilini kiriting'); return; }
+
+      const btn = document.getElementById('submit-order-btn');
+      btn.disabled = true;
+      btn.innerText = '⏳ Yuborilmoqda...';
+      try {
+        const api = await ensureApiUrl();
+        const r = await apiFetch(`${api}/api/order`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer_name: name,
+            phone: phone,
+            payment_method: state.payMethod,
+            installment_months: state.payMethod === 'INSTALLMENT' ? state.instMonths : 0,
+            delivery_type: state.deliveryType,
+            address: addr,
+            note: note,
+            items: state.cart,
+          }),
+        });
+        const d = await r.json();
+        if (d.success) {
+          state.cart = [];
+          saveCart();
+          haptic('heavy');
+          showToast(`✅ Buyurtma #${d.order.id} qabul qilindi!`);
+          await loadStore();
+          switchTab('profile');
+          switchProfileSub('orders');
+        } else {
+          showToast(d.error || 'Xatolik yuz berdi');
+        }
+      } catch (e) {
+        showToast('Server bilan aloqa xatosi');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '✅ Buyurtmani tasdiqlash';
+      }
+    }
+
+    // ==================== PROFILE ====================
+    function switchProfileSub(s) {
+      state.profileSub = s;
+      document.getElementById('ptab-orders').classList.toggle('active', s === 'orders');
+      document.getElementById('ptab-favs').classList.toggle('active', s === 'favs');
+      document.getElementById('prof-orders').classList.toggle('hidden', s !== 'orders');
+      document.getElementById('prof-favs').classList.toggle('hidden', s !== 'favs');
+      renderProfile();
+    }
+
+    function renderProfile() {
+      const orders = state.data?.orders || [];
+      const oBox = document.getElementById('prof-orders');
+      if (!orders.length) {
+        oBox.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">Hali buyurtmalar yo‘q</div>';
+      } else {
+        oBox.innerHTML = orders.map(o => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <b>Buyurtma #${o.id}</b>
+              <span style="font-size:11.5px;font-weight:800;color:var(--accent);">${escapeHtml(o.status_icon)} ${escapeHtml(o.status_label)}</span>
+            </div>
+            ${(o.items || []).map(it => `<div style="font-size:12.5px;">• ${escapeHtml(it.title)} × ${it.qty}</div>`).join('')}
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:7px;border-top:1px solid var(--border);font-size:12px;">
+              <span style="color:var(--muted);">🕒 ${escapeHtml(o.created_str)}</span>
+              <b>${escapeHtml(fmtPrice(o.total_usd))}</b>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const favProds = (state.data?.products || []).filter(p => state.favorites.has(Number(p.id)));
+      const fBox = document.getElementById('prof-favs');
+      if (!favProds.length) {
+        fBox.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Sevimli noutbuklar yo‘q</div>';
+      } else {
+        fBox.innerHTML = favProds.map(buildProductCardHtml).join('');
+      }
+    }
+
+    function openSupport() {
+      const u = (state.data?.store?.support_username || '').replace(/^@/, '');
+      if (!u) return;
+      const link = `https://t.me/${u}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(link);
+      else window.open(link, '_blank');
+    }
+
+    async function loadStore() {
+      const api = await ensureApiUrl();
+      if (!api) return;
+      try {
+        const r = await apiFetch(`${api}/api/store?_t=${Date.now()}`, { cache: 'no-store' });
+        const d = await r.json();
+        if (!d || !d.success) return;
+        state.data = d;
+        state.usdRate = Number(d.usd_rate || 12100);
+        state.currency = d.user?.display_currency || 'USD';
+        state.favorites = new Set((d.favorites || []).map(Number));
+
+        document.title = d.store.brand_name || 'Noutbuk Bor';
+        document.getElementById('hdr-brand').innerText = d.store.brand_name || 'Noutbuk Bor';
+        document.getElementById('cur-btn').innerText = state.currency === 'USD' ? '🇺🇸 USD' : '🇺🇿 UZS';
+
+        const pb = document.getElementById('promo-box');
+        if (d.store.promo_banner) {
+          pb.innerText = d.store.promo_banner;
+          pb.classList.remove('hidden');
+        } else pb.classList.add('hidden');
+
+        document.getElementById('st-name').innerText = d.store.brand_name || '-';
+        document.getElementById('st-addr').innerText = d.store.address || '-';
+        document.getElementById('st-hours').innerText = d.store.hours || '-';
+        document.getElementById('st-phone').innerText = d.store.phone || '-';
+        document.getElementById('st-rate').innerText = `1$ = ${Math.round(state.usdRate).toLocaleString('uz-UZ')} so'm`;
+
+        if (!document.getElementById('chk-name').value && d.user?.full_name) {
+          document.getElementById('chk-name').value = d.user.full_name;
+        }
+        if (!document.getElementById('chk-phone').value && d.user?.phone) {
+          document.getElementById('chk-phone').value = d.user.phone;
+        }
+
+        renderFilters();
+        renderCatalog();
+        renderCart();
+        renderProfile();
+      } catch (e) {
+        state.apiUrl = '';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const savedTheme = localStorage.getItem('nb_theme');
+      applyTheme(savedTheme ? savedTheme === 'dark' : (tg ? tg.colorScheme !== 'light' : true));
+      try { state.cart = JSON.parse(localStorage.getItem('nb_cart') || '[]') || []; } catch (e) { state.cart = []; }
+      updateCartBadge();
+      if (tg) { tg.ready(); tg.expand(); }
+      if (urlParams.get('api')) {
+        state.apiUrl = decodeURIComponent(urlParams.get('api')).replace(/\/+$/, '');
+        localStorage.setItem('nb_api_url', state.apiUrl);
+      }
+      await ensureApiUrl();
+      loadStore();
+    });
+  </script>
+</body>
+</html>
