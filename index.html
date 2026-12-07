@@ -42,14 +42,18 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; max-width: 100%; overflow-x: hidden;
+      touch-action: pan-y;
+    }
     body {
-      margin: 0; padding: 0 0 88px 0;
+      margin: 0; padding: 0 0 96px 0;
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
       font-size: 14px; line-height: 1.4;
       -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 520px; margin: 0 auto; padding: 0 16px; }
+    .container { width: 100%; max-width: 520px; margin: 0 auto; padding: 0 14px; overflow-x: hidden; }
     .hidden { display: none !important; }
     button, input, textarea, select { font-family: inherit; }
 
@@ -91,8 +95,9 @@
     /* Search + AI Trigger */
     .search-row {
       display: flex; align-items: center; gap: 8px; margin: 12px 0 10px;
+      width: 100%; min-width: 0;
     }
-    .search-box { position: relative; flex: 1; }
+    .search-box { position: relative; flex: 1; min-width: 0; }
     .search-inp {
       width: 100%; height: 42px; padding: 0 14px 0 38px; border-radius: 12px;
       background: var(--surface-2); border: 1px solid transparent;
@@ -136,10 +141,12 @@
 
     /* Editorial 2-Column Product Grid */
     .prod-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px;
+      width: 100%;
     }
     .p-card {
       display: flex; flex-direction: column; cursor: pointer;
+      min-width: 0; width: 100%; overflow: hidden;
     }
     .p-media {
       position: relative; width: 100%; aspect-ratio: 1 / 1;
@@ -260,7 +267,7 @@
     .btn-ink { background: var(--ink); color: var(--ink-text); }
     .btn-soft { background: var(--surface-2); color: var(--text); }
     .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 
     /* Cart Items */
     .cart-item {
@@ -284,10 +291,10 @@
 
     /* Spec Grid (Apple Product Page style) */
     .spec-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px;
     }
     .spec-tile {
-      background: var(--surface-2); border-radius: 13px; padding: 10px 11px;
+      background: var(--surface-2); border-radius: 13px; padding: 10px 11px; min-width: 0; overflow: hidden;
     }
     .spec-k { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
     .spec-v { font-size: 12.5px; font-weight: 700; color: var(--text); }
@@ -345,7 +352,7 @@
       background: var(--nav-bg);
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
-      padding: 7px 12px max(9px, env(safe-area-inset-bottom));
+      padding: 8px 12px max(20px, calc(env(safe-area-inset-bottom) + 8px));
     }
     .bottom-nav-inner {
       max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr);
